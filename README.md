@@ -256,8 +256,8 @@ Managed via Bicep (`infra/main.bicep`):
 | `STORAGE_TYPE` | `azure` | Use Azure Table Storage |
 | `AZURE_STORAGE_ACCOUNT_NAME` | `sthobbyshared` | Shared storage account |
 | `AZURE_TABLE_NAME` | `sensorreadings` | Table name |
-| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `true` | Install pip dependencies on deploy |
-
+| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | No Oryx build on deploy; dependencies ship in the package |
+| `PYTHONPATH` | `/home/site/wwwroot/.python_packages` | Where the packaged dependencies live |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | (from `appi-hobby`) | Application Insights telemetry |
 
 `SECRET_KEY` is set manually (not in Bicep — it's a secret):

@@ -29,3 +29,13 @@ jobs:
 
       - name: Tests (pytest)
         run: python -m pytest tests/ -q --tb=short
+
+  # Builds the App Service package the way deploy-app.yml does, and smoke-tests
+  # it in the App Service base image, so packaging problems show up on the PR.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and smoke-test deploy package
+        run: scripts/build_deploy_package.sh

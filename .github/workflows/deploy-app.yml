@@ -12,7 +12,6 @@ permissions:
 
 env:
   AZURE_WEBAPP_NAME: 'app-puerhumidity'
-  PYTHON_VERSION: '3.13'
 
 # Shared with deploy-infra.yml so the two never overlap. An infra deploy that
 # changes site config restarts the app; if that happens mid zip-deploy the
@@ -66,6 +65,11 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      # Installs dependencies here instead of in an Oryx build on the shared
+      # plan, and smoke-tests the package before anything touches the app.
+      - name: Build deploy package
+        run: scripts/build_deploy_package.sh build/deploy.zip
+
       - name: Azure Login (OIDC)
         uses: azure/login@v3
         with:
@@ -73,17 +77,16 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - run: pip install -r requirements.txt
-
+      # clean: true empties wwwroot first. Without it, a leftover
+      # oryx-manifest.toml from an old Oryx build makes the container start
+      # from the old compressed build (output.tar.zst) instead of this package.
       - name: Deploy to App Service
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          package: .
+          package: build/deploy.zip
+          type: zip
+          clean: true
 
       - name: Post-deploy smoke test
         run: |
