@@ -38,4 +38,5 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build and smoke-test deploy package
-        run: scripts/build_deploy_package.sh
+        # Same invocation as deploy-app.yml.
+        run: scripts/build_deploy_package.sh build/deploy.zip
