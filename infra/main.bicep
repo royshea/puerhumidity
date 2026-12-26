@@ -40,7 +40,10 @@ module webApp 'modules/web-app.bicep' = {
     linuxFxVersion: 'PYTHON|3.13'
     // gthread lets /health answer while another request is blocked on storage.
     // A 60s worker timeout bounds how long a hung request can hold a thread.
-    startupCommand: 'gunicorn --bind=0.0.0.0 --worker-class gthread --threads 4 --timeout 60 app:application'
+    // `python -m` because dependencies ship in .python_packages (see PYTHONPATH
+    // below), so there's no gunicorn script on PATH. Keep in sync with the smoke
+    // test in scripts/build_deploy_package.sh.
+    startupCommand: 'python -m gunicorn --bind=0.0.0.0 --worker-class gthread --threads 4 --timeout 60 app:application'
     projectName: 'puerhumidity'
     alwaysOn: true
     healthCheckPath: '/health'
@@ -48,7 +51,10 @@ module webApp 'modules/web-app.bicep' = {
       { name: 'STORAGE_TYPE', value: 'azure' }
       { name: 'AZURE_STORAGE_ACCOUNT_NAME', value: storageAccountName }
       { name: 'AZURE_TABLE_NAME', value: 'sensorreadings' }
-      { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'true' }
+      // Dependencies are installed in GitHub Actions (scripts/build_deploy_package.sh),
+      // not by an Oryx build on the shared plan, which starves the other apps.
+      { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'false' }
+      { name: 'PYTHONPATH', value: '/home/site/wwwroot/.python_packages' }
     ], !empty(appInsightsName) ? [
       #disable-next-line BCP318 // appInsights is guaranteed non-null when appInsightsName is non-empty
       { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }

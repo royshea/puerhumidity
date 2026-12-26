@@ -36,3 +36,6 @@ infra/*.json
 
 # Streamlit
 .streamlit/
+
+# Deploy package (scripts/build_deploy_package.sh)
+build/
